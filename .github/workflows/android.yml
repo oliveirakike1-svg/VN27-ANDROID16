@@ -8,6 +8,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -20,10 +21,19 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
+      - name: Find Android project
+        run: |
+          PROJECT_DIR=$(find . -type f -name settings.gradle -not -path './.git/*' | head -n 1 | xargs dirname)
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "Não encontrei settings.gradle"
+            exit 1
+          fi
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
       - name: Build APK
-        run: gradle :app:assembleDebug
+        run: cd "$PROJECT_DIR" && gradle :app:assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:
           name: VN27-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
