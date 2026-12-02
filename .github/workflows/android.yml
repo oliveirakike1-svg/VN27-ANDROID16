@@ -1,20 +1,40 @@
-- name: Find Android project
-  run: |
-    PROJECT_DIR=$(find . -type f -name settings.gradle -not -path './.git/*' | head -n 1 | xargs dirname)
-    if [ -z "$PROJECT_DIR" ]; then
-      echo "Não encontrei settings.gradle"
-      exit 1
-    fi
-    echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-VN27-ANDROID16/
-├── README.md
-├── vn27worldcup.cs
-├── .github/
-│   └── workflows/
-│       └── android.yml
-└── VN27Android/
-    ├── settings.gradle
-    ├── build.gradle
-    └── app/
-        ├── build.gradle
-        └── src/
+
+name: VN 27 Android Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Build VN 27 APK
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: VN27Android
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Dar permissão ao Gradle
+        run: chmod +x gradlew
+
+      - name: Compilar APK
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Salvar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: VN27-Android
+          path: VN27Android/app/build/outputs/apk/debug/*.apk
+          
