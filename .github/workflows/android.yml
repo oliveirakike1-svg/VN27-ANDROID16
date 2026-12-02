@@ -1,20 +1,14 @@
 
-name: VN 27 Android Build
+name: VN 27 Build APK
 
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
 
 jobs:
   build:
-    name: Build VN 27 APK
     runs-on: ubuntu-latest
-
-    defaults:
-      run:
-        working-directory: VN27Android
 
     steps:
       - name: Baixar projeto
@@ -26,15 +20,21 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Dar permissão ao Gradle
-        run: chmod +x gradlew
+      - name: Verificar arquivos
+        run: |
+          ls -la
+          ls -la VN27Android
+          test -f VN27Android/settings.gradle
+          test -f VN27Android/gradlew
 
-      - name: Compilar APK
-        run: ./gradlew assembleDebug --stacktrace
+      - name: Build APK
+        working-directory: VN27Android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
 
       - name: Salvar APK
         uses: actions/upload-artifact@v4
         with:
-          name: VN27-Android
+          name: VN27-APK
           path: VN27Android/app/build/outputs/apk/debug/*.apk
-          
